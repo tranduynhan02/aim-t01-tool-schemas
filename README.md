@@ -48,7 +48,7 @@ The schema deliberately has no optional parameters: the three values identify th
 
 ## Local validation
 
-The host-side example in [`validate-call.js`](./validate-call.js) uses AJV before any browser operation. It maps validation failures to `is_error: true` and field-specific guidance.
+The host-side example in [`validate-call.js`](./validate-call.js) uses AJV before the status-lookup browser action. It maps validation failures to `is_error: true` and field-specific guidance. For the valid run below, the arguments were validated locally first; the agent then manually selected the actual browser tools and formed the issue URL from those validated values. The local function itself does not invoke MCP.
 
 Run it with:
 
@@ -99,14 +99,18 @@ The tool definitions exposed in this session were:
 
 | Tool | Input schema | Use and observed output |
 | --- | --- | --- |
-| `browser_navigate` | Required `url: string`. No other input fields or URL pattern constraints are declared in its tool schema. | Selected because the target issue URL was known. `browser_navigate({url: "https://github.com/tranduynhan02/aim-t01-tool-schemas/issues/1"})` opened issue #1 and returned the issue title and page URL. Runtime navigation errors surface as tool errors; a structured error schema is not declared here. |
-| `browser_snapshot` | Optional `boxes: boolean`, `depth: integer`, `filename: string`, `target: string`. No numeric bounds are declared for `depth`; `target` selects an element/ref. | `browser_snapshot({depth: 8})` returned an accessibility tree containing the issue title, `#1`, and `Status: Backlog`. A stale or unmatched target/ref can surface as a locator tool error; this is separate from the custom schema's local validation. |
+| `browser_navigate` | Required `url: string`. No other input fields or URL pattern constraints are declared in its tool schema. | Selected because a direct issue URL is appropriate for a read-only lookup. After local validation returned `is_error: false` for owner/repo/issue number, the agent called `browser_navigate({url: "https://github.com/tranduynhan02/aim-t01-tool-schemas/issues/1"})`. It returned the issue title and page URL. Runtime navigation errors surface as tool errors; a structured error schema is not declared here. |
+| `browser_snapshot` | Optional `boxes: boolean`, `depth: integer`, `filename: string`, `target: string`. No numeric bounds are declared for `depth`; `target` selects an element/ref. | Selected to read the rendered status rather than infer it from the URL/title. `browser_snapshot({depth: 8})` returned an accessibility tree containing the issue title, `#1`, and `Status: Backlog`. A stale or unmatched target/ref can surface as a locator tool error; this is separate from the custom schema's local validation. |
 
 The browser tools are exposed to this agent through the Playwright MCP integration. At the observable level, the **MCP client** in the agent host makes exposed tools available and routes selected calls; the **MCP server integration** provides the `browser_*` tools; Playwright drives the existing authenticated browser; the page is the execution target and its visible state is the result. The internal transport and server implementation are not exposed here, so this evidence does not claim a particular transport or server configuration.
 
 ### Actual read-only browser call
 
 ```text
+Host validation before lookup:
+validateCall({owner: "tranduynhan02", repo: "aim-t01-tool-schemas", issue_number: 1})
+-> { "is_error": false, "arguments": { "owner": "tranduynhan02", "repo": "aim-t01-tool-schemas", "issue_number": 1 } }
+
 Tool: browser_navigate
 Input: { "url": "https://github.com/tranduynhan02/aim-t01-tool-schemas/issues/1" }
 Result: page title "[T01] Implement a schema-validated issue-status lookup tool · Issue #1 · tranduynhan02/aim-t01-tool-schemas"
