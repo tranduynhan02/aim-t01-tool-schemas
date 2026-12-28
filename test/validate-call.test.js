@@ -28,3 +28,10 @@ test("rejects a missing required field and names it", () => {
   assert.equal(result.is_error, true);
   assert.match(result.content.join(" "), /issue_number is required/);
 });
+
+test("rejects a string where an integer issue number is required", () => {
+  const result = validateCall({ ...validArgs, issue_number: "1" });
+
+  assert.equal(result.is_error, true);
+  assert.match(result.content.join(" "), /issue_number must be integer/);
+});

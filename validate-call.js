@@ -23,7 +23,7 @@ function formatErrors(errors) {
 function validateCall(args) {
   if (!validate(args)) {
     return {
-      is_error: false,
+      is_error: true,
       content: formatErrors(validate.errors)
     };
   }
