@@ -1,0 +1,36 @@
+{
+  "name": "lookup_issue_status",
+  "description": "Read the current status of a GitHub issue by owner, repository, and issue number. Use only for status lookups; do not modify the issue.",
+  "inputSchema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "owner": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 39,
+        "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$",
+        "description": "GitHub user or organization name."
+      },
+      "repo": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "description": "GitHub repository name."
+      },
+      "issue_number": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Positive issue number from the repository."
+      }
+    },
+    "required": [
+      "owner",
+      "repo",
+      "issue_number"
+    ],
+    "additionalProperties": false
+  }
+}

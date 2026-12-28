@@ -1,0 +1,12 @@
+{
+  "name": "aim-t01-tool-schemas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal AIM T01 tool schema and validation exercise",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}
